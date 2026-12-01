@@ -8,7 +8,7 @@ public class Sentinela {
 
     void receberGolpe(int dano) throws EscudoDeCinzasException {
         if (dano < 5) {
-            throw new EscudoDeCinzasException("O golpe de " + dano + "bate no escudo de cinzas e se apaga.");
+            throw new EscudoDeCinzasException("O golpe de " + dano + " bate no escudo de cinzas e se apaga.");
         }
         this.vida = this.vida - dano;
 
