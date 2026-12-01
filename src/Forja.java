@@ -120,15 +120,18 @@ public class Forja {
                 case 1 -> {
                     System.out.println("O taverneiro bate uma caneca na mesa.");
                     System.out.println("— Rum é para quem tem ouro, marujo. Está longe das suas bandas.");
-                    if (ouro >= 5) {
+                    if (vida >= 5) {
+                        System.out.println("Taverneiro : Você já está inteiro, marujo. Guarde o ouro.");
+                    } else if (ouro >= 100) {
                         ouro = ouro - 5;
                         vida = vida + 5;
+                        if (vida > 100) {
+                            vida = 100;
+                        }
                         System.out.println("Narrador: Ao beber uma caneca de rum, sua vida aumenta em 5.");
                         System.out.println("====== Atributos Atualizados ======");
                         System.out.println("Ouro : " + ouro);
                         System.out.println("Vida : " + vida);
-                    } else {
-                        System.out.println("Que pena, marujo. Trabalhe mais: sem ouro, sem rum!");
                     }
                 }
                 case 2 -> {
@@ -536,215 +539,220 @@ public class Forja {
                     System.out.print("Escolha: ");
                     int desafio = teclado.nextInt();
 
-                    Pirata rival;
+                    Pirata rival = null;
                     if (desafio == 1) {
                         rival = anne;
-                    } else {
+                    } else if (desafio == 2) {
                         rival = barba;
-                    }
-
-                    System.out.println(rival.getNome() + " : Dizem que você matou um Kraken. Duvido. 10 moedas.");
-
-                    if (ouro < 10) {
-                        System.out.println(rival.getNome() + " : Sem ouro? Volte quando for gente.");
                     } else {
-                        int seuBraco = rolarDado(20) + 2;
-                        int bracoRival = rolarDado(20) + rival.getForca();
+                        System.out.println("Narrador : Não tem ninguém nessa mesa, marujo.");
+                    }
+                    if (rival != null) {
 
-                        System.out.println("Narrador : Você rola " + seuBraco + ". " + rival.getNome() + " rola " + bracoRival + ".");
+                        System.out.println(rival.getNome() + " : Dizem que você matou um Kraken. Duvido. 10 moedas.");
 
-                        if (seuBraco > bracoRival) {
-                            System.out.println("Narrador : A mão de " + rival.getNome() + " bate na mesa. A taverna explode em gritos!");
-                            try {
-                                rival.pagar(10);
-                                ouro = ouro + 10;
-                            } catch (OuroInsuficienteException e) {
-                                System.out.println(rival.getNome() + " : " + e.getMessage());
-                            }
+                        if (ouro < 10) {
+                            System.out.println(rival.getNome() + " : Sem ouro? Volte quando for gente.");
                         } else {
-                            System.out.println("Narrador : " + rival.getNome() + " sorri enquanto seu braço afunda na madeira.");
-                            ouro = ouro - 10;
-                            rival.receber(10);
-                        }
+                            int seuBraco = rolarDado(20) + 2;
+                            int bracoRival = rolarDado(20) + rival.getForca();
 
-                        rival.apresentar();
-                        System.out.println("Seu ouro: " + ouro);
-                    }
-                } // aqui fehca o case 9
+                            System.out.println("Narrador : Você rola " + seuBraco + ". " + rival.getNome() + " rola " + bracoRival + ".");
 
-                case 10 -> {
-                    if (!bau.contains("Palha do Espantalho")) {
-                        System.out.println("Narrador : Os portões do Reino não abrem para quem não venceu o campo.");
-                    } else {
-                        System.out.println("Narrador : Na entrada, uma espada cravada na pedra. Na lâmina: new.");
-                        System.out.println("Narrador : Uma coroa flutua sobre o trono vazio. Não há ninguém embaixo.");
-                        System.out.println("Rei : Mais uma instância sem forma. Guardas!");
-
-                        ArrayList<Monstro> corte = new ArrayList<>();
-                        corte.add(new Guarda("Guarda de Lata", 10));
-                        corte.add(new Estatua("Estátua Viva", 15));
-                        corte.add(new Rei("Rei sem Construtor", 25));
-
-                        while (vida > 0 && corte.size() > 0) {
-                            // 1. VOCÊ ataca o primeiro da fila
-                            Monstro alvo = corte.get(0);
-                            int golpe = rolarDado(20) + 3;
-                            System.out.println("Narrador : Você ataca " + alvo.nome + ". D20 + 3: " + golpe);
-
-                            if (golpe >= 12) {
-                                alvo.apanhar(rolarDado(8) + 4);
-                                if (!alvo.estaVivo()) {
-                                    System.out.println("Narrador : " + alvo.nome + " desmorona!");
-                                    corte.remove(0);
-                                }
-                            } else {
-                                System.out.println("Narrador : Você erra.");
-                            }
-
-                            // 2. TODA a corte ataca você, cada um do seu jeito
-                            for (int i = 0; i < corte.size(); i++) {
-                                vida = vida - corte.get(i).atacar();
-                            }
-                            System.out.println("Sua vida: " + vida);
-                        }
-
-                        if (vida > 0) {
-                            System.out.println("Narrador : A coroa cai no chão. Embaixo dela, nunca houve ninguém.");
-                            ouro = ouro + 120;
-                            bau.add("Coroa sem Dono");
-                            System.out.println("Narrador : +120 de ouro. A Coroa sem Dono foi para o baú.");
-                        } else {
-                            System.out.println("Rei : Mais uma estátua para o jardim.");
-                            escolha = 4;
-                        }
-                    }
-                } // fim do case 10
-                case 11 -> {
-                    try {
-                        FileWriter arquivo = new FileWriter("mare-negra-save.txt");
-                        arquivo.write(nomeCapitao + "\n");
-                        arquivo.write(vida + "\n");
-                        arquivo.write(ouro + "\n");
-                        arquivo.write(bau.size() + "\n");
-                        for (int i = 0; i < bau.size(); i++) {
-                            arquivo.write(bau.get(i) + "\n");
-                        }
-                        arquivo.close();
-                        System.out.println("Narrador : Você molha a pena e escreve tudo no diário de bordo.");
-                    } catch (IOException e) {
-                        System.out.println("Narrador : A tinta borrou. Não deu para salvar.");
-                    } finally {
-                        System.out.println("Narrador : O diário volta para a gaveta.");
-                    }
-                    enviarParaNuvem(nomeCapitao, vida, ouro, bau);
-                } // fim do case 11
-                case 12 -> {
-
-                    boolean temChave = false;
-                    try {
-                        Scanner chave = new Scanner(new File("chave-do-vulcao.txt"));
-                        String palavra = chave.nextLine();
-                        chave.close();
-                        if (palavra.equals("fogo")) {
-                            temChave = true;
-                        }
-                    } catch (FileNotFoundException e) {
-                        System.out.println("Narrador : O portão não abre sem a chave do vulcão.");
-                    } finally {
-                        System.out.println("Narrador : As cinzas assentam.");
-                    }
-
-                    if (temChave) {
-                        Sentinela sentinela = new Sentinela(30);
-                        System.out.println("Narrador : A armadura vazia se levanta. Brasas escorrem pelas juntas.");
-
-                        while (vida > 0 && sentinela.getVida() > 0) {
-                            System.out.println("1) Corte rápido (D6)  2) Estocada (D10)  3) Golpe pesado (D8 + 4)");
-                            int golpe = 0;
-                            try {
-                                golpe = teclado.nextInt();
-                            } catch (InputMismatchException e) {
-                                teclado.next();
-                                System.out.println("Narrador : A Sentinela ri. Isso não é um golpe.");
-                            }
-
-                            int dano = 0;
-                            if (golpe == 1) dano = rolarDado(6);
-                            else if (golpe == 2) dano = rolarDado(10);
-                            else if (golpe == 3) dano = rolarDado(8) + 4;
-
-                            if (dano > 0) {
+                            if (seuBraco > bracoRival) {
+                                System.out.println("Narrador : A mão de " + rival.getNome() + " bate na mesa. A taverna explode em gritos!");
                                 try {
-                                    sentinela.receberGolpe(dano);
-                                    System.out.println("Narrador : Seu golpe de " + dano + " racha a armadura! Sentinela : " + sentinela.getVida());
-                                } catch (EscudoDeCinzasException e) {
-                                    System.out.println("Sentinela : " + e.getMessage());
-                                }
-                            }
-
-                            if (sentinela.getVida() > 0) {
-                                int ataque = sentinela.atacar();
-                                vida = vida - ataque;
-                                System.out.println("Narrador : A Sentinela golpeia com um punho de brasa! Dano : " + ataque + " | Sua vida : " + vida);
-                            }
-                        }
-
-                        if (vida > 0) {
-                            System.out.println("Narrador : A armadura desmorona em cinzas. Uma escama quente fica no chão.");
-                            bau.add("Escama de Cinza");
-                        } else {
-                            System.out.println("Narrador : Você cai nas cinzas. O portão se fecha.");
-                        }
-                    }
-                } // fim do case 12
-
-                case 13 -> {
-                    ArrayList<Reliquia> banca = new ArrayList<>();
-
-                    try {
-                        Scanner leitor = new Scanner(new File("mercado.txt"));
-                        while (leitor.hasNextLine()) {
-                            String linha = leitor.nextLine();
-                            String[] partes = linha.split(";");
-                            String nome = partes[0];
-                            int preco = Integer.parseInt(partes[1]);
-                            banca.add(new Reliquia(nome, preco));
-                        }
-                        leitor.close();
-                    } catch (FileNotFoundException e) {
-                        System.out.println("Mercador : A banca está vazia hoje.");
-                    }
-
-                    if (banca.size() > 0) {
-                        System.out.println("Mercador : Relíquias de todos os mares. Escolha com cuidado.");
-                        for (int i = 0; i < banca.size(); i++) {
-                            Reliquia r = banca.get(i);
-                            System.out.println((i + 1) + ") " + r.getNome() + " - " + r.getPreco() + " de ouro");
-                        }
-
-
-                        int escolhas = 0;
-                        try {
-                            escolhas = teclado.nextInt();
-                        } catch (InputMismatchException e) {
-                            teclado.nextLine();
-                            System.out.println("Mercador : Ha! Isso nem é número.");
-                        }
-
-                        if (escolhas != 0) {
-                            if (escolhas < 1 || escolhas > banca.size()) {
-                                System.out.println("Mercador : Essa relíquia não está na minha banca.");
-                            } else {
-                                Reliquia escolhida = banca.get(escolhas - 1);
-                                Mercador mercador = new Mercador();
-                                try {
-                                    mercador.vender(escolhida, ouro);
-
-                                    ouro = ouro - escolhida.getPreco();
-                                    bau.add(escolhida.getNome());
-                                    System.out.println("Mercador : Negócio fechado. " + escolhida.getNome() + " é sua. Ouro : " + ouro);
+                                    rival.pagar(10);
+                                    ouro = ouro + 10;
                                 } catch (OuroInsuficienteException e) {
-                                    System.out.println("Mercador : " + e.getMessage());
+                                    System.out.println(rival.getNome() + " : " + e.getMessage());
+                                }
+                            } else {
+                                System.out.println("Narrador : " + rival.getNome() + " sorri enquanto seu braço afunda na madeira.");
+                                ouro = ouro - 10;
+                                rival.receber(10);
+                            }
+
+                            rival.apresentar();
+                            System.out.println("Seu ouro: " + ouro);
+                        }
+                    }
+                }// aqui fehca o case 9
+
+                    case 10 -> {
+                        if (!bau.contains("Palha do Espantalho")) {
+                            System.out.println("Narrador : Os portões do Reino não abrem para quem não venceu o campo.");
+                        } else {
+                            System.out.println("Narrador : Na entrada, uma espada cravada na pedra. Na lâmina: new.");
+                            System.out.println("Narrador : Uma coroa flutua sobre o trono vazio. Não há ninguém embaixo.");
+                            System.out.println("Rei : Mais uma instância sem forma. Guardas!");
+
+                            ArrayList<Monstro> corte = new ArrayList<>();
+                            corte.add(new Guarda("Guarda de Lata", 10));
+                            corte.add(new Estatua("Estátua Viva", 15));
+                            corte.add(new Rei("Rei sem Construtor", 25));
+
+                            while (vida > 0 && corte.size() > 0) {
+                                // 1. VOCÊ ataca o primeiro da fila
+                                Monstro alvo = corte.get(0);
+                                int golpe = rolarDado(20) + 3;
+                                System.out.println("Narrador : Você ataca " + alvo.nome + ". D20 + 3: " + golpe);
+
+                                if (golpe >= 12) {
+                                    alvo.apanhar(rolarDado(8) + 4);
+                                    if (!alvo.estaVivo()) {
+                                        System.out.println("Narrador : " + alvo.nome + " desmorona!");
+                                        corte.remove(0);
+                                    }
+                                } else {
+                                    System.out.println("Narrador : Você erra.");
+                                }
+
+                                // 2. TODA a corte ataca você, cada um do seu jeito
+                                for (int i = 0; i < corte.size(); i++) {
+                                    vida = vida - corte.get(i).atacar();
+                                }
+                                System.out.println("Sua vida: " + vida);
+                            }
+
+                            if (vida > 0) {
+                                System.out.println("Narrador : A coroa cai no chão. Embaixo dela, nunca houve ninguém.");
+                                ouro = ouro + 120;
+                                bau.add("Coroa sem Dono");
+                                System.out.println("Narrador : +120 de ouro. A Coroa sem Dono foi para o baú.");
+                            } else {
+                                System.out.println("Rei : Mais uma estátua para o jardim.");
+                                escolha = 4;
+                            }
+                        }
+                    } // fim do case 10
+                    case 11 -> {
+                        try {
+                            FileWriter arquivo = new FileWriter("mare-negra-save.txt");
+                            arquivo.write(nomeCapitao + "\n");
+                            arquivo.write(vida + "\n");
+                            arquivo.write(ouro + "\n");
+                            arquivo.write(bau.size() + "\n");
+                            for (int i = 0; i < bau.size(); i++) {
+                                arquivo.write(bau.get(i) + "\n");
+                            }
+                            arquivo.close();
+                            System.out.println("Narrador : Você molha a pena e escreve tudo no diário de bordo.");
+                        } catch (IOException e) {
+                            System.out.println("Narrador : A tinta borrou. Não deu para salvar.");
+                        } finally {
+                            System.out.println("Narrador : O diário volta para a gaveta.");
+                        }
+                        enviarParaNuvem(nomeCapitao, vida, ouro, bau);
+                    } // fim do case 11
+                    case 12 -> {
+
+                        boolean temChave = false;
+                        try {
+                            Scanner chave = new Scanner(new File("chave-do-vulcao.txt"));
+                            String palavra = chave.nextLine();
+                            chave.close();
+                            if (palavra.equals("fogo")) {
+                                temChave = true;
+                            }
+                        } catch (FileNotFoundException e) {
+                            System.out.println("Narrador : O portão não abre sem a chave do vulcão.");
+                        } finally {
+                            System.out.println("Narrador : As cinzas assentam.");
+                        }
+
+                        if (temChave) {
+                            Sentinela sentinela = new Sentinela(30);
+                            System.out.println("Narrador : A armadura vazia se levanta. Brasas escorrem pelas juntas.");
+
+                            while (vida > 0 && sentinela.getVida() > 0) {
+                                System.out.println("1) Corte rápido (D6)  2) Estocada (D10)  3) Golpe pesado (D8 + 4)");
+                                int golpe = 0;
+                                try {
+                                    golpe = teclado.nextInt();
+                                } catch (InputMismatchException e) {
+                                    teclado.next();
+                                    System.out.println("Narrador : A Sentinela ri. Isso não é um golpe.");
+                                }
+
+                                int dano = 0;
+                                if (golpe == 1) dano = rolarDado(6);
+                                else if (golpe == 2) dano = rolarDado(10);
+                                else if (golpe == 3) dano = rolarDado(8) + 4;
+
+                                if (dano > 0) {
+                                    try {
+                                        sentinela.receberGolpe(dano);
+                                        System.out.println("Narrador : Seu golpe de " + dano + " racha a armadura! Sentinela : " + sentinela.getVida());
+                                    } catch (EscudoDeCinzasException e) {
+                                        System.out.println("Sentinela : " + e.getMessage());
+                                    }
+                                }
+
+                                if (sentinela.getVida() > 0) {
+                                    int ataque = sentinela.atacar();
+                                    vida = vida - ataque;
+                                    System.out.println("Narrador : A Sentinela golpeia com um punho de brasa! Dano : " + ataque + " | Sua vida : " + vida);
+                                }
+                            }
+
+                            if (vida > 0) {
+                                System.out.println("Narrador : A armadura desmorona em cinzas. Uma escama quente fica no chão.");
+                                bau.add("Escama de Cinza");
+                            } else {
+                                System.out.println("Narrador : Você cai nas cinzas. O portão se fecha.");
+                            }
+                        }
+                    } // fim do case 12
+
+                    case 13 -> {
+                        ArrayList<Reliquia> banca = new ArrayList<>();
+
+                        try {
+                            Scanner leitor = new Scanner(new File("mercado.txt"));
+                            while (leitor.hasNextLine()) {
+                                String linha = leitor.nextLine();
+                                String[] partes = linha.split(";");
+                                String nome = partes[0];
+                                int preco = Integer.parseInt(partes[1]);
+                                banca.add(new Reliquia(nome, preco));
+                            }
+                            leitor.close();
+                        } catch (FileNotFoundException e) {
+                            System.out.println("Mercador : A banca está vazia hoje.");
+                        }
+
+                        if (banca.size() > 0) {
+                            System.out.println("Mercador : Relíquias de todos os mares. Escolha com cuidado.");
+                            for (int i = 0; i < banca.size(); i++) {
+                                Reliquia r = banca.get(i);
+                                System.out.println((i + 1) + ") " + r.getNome() + " - " + r.getPreco() + " de ouro");
+                            }
+
+
+                            int escolhas = 0;
+                            try {
+                                escolhas = teclado.nextInt();
+                            } catch (InputMismatchException e) {
+                                teclado.nextLine();
+                                System.out.println("Mercador : Ha! Isso nem é número.");
+                            }
+
+                            if (escolhas != 0) {
+                                if (escolhas < 1 || escolhas > banca.size()) {
+                                    System.out.println("Mercador : Essa relíquia não está na minha banca.");
+                                } else {
+                                    Reliquia escolhida = banca.get(escolhas - 1);
+                                    Mercador mercador = new Mercador();
+                                    try {
+                                        mercador.vender(escolhida, ouro);
+
+                                        ouro = ouro - escolhida.getPreco();
+                                        bau.add(escolhida.getNome());
+                                        System.out.println("Mercador : Negócio fechado. " + escolhida.getNome() + " é sua. Ouro : " + ouro);
+                                    } catch (OuroInsuficienteException e) {
+                                        System.out.println("Mercador : " + e.getMessage());
+                                    }
                                 }
                             }
                         }
@@ -752,48 +760,47 @@ public class Forja {
                 }
             }
         }
-    }
 
 
-    static int rolarDado(int lado) {
-        return dado.nextInt(lado) + 1;
-    }
-
-    static void mostrarBau(ArrayList<String> itens) {
-        System.out.println("====== O BAÚ DO CAPITÃO ======");
-        for (int i = 0; i < itens.size(); i++) {
-            System.out.println((i + 1) + ") " + itens.get(i));
+        static int rolarDado ( int lado){
+            return dado.nextInt(lado) + 1;
         }
-        System.out.println("==============================");
-    }
 
-    static void enviarParaNuvem(String nome, int vida, int ouro, ArrayList<String> bau) {
-        String itens = String.join(";", bau);
-
-        String json = "{\"nome\":\"" + nome + "\","
-                + "\"vida\":" + vida + ","
-                + "\"ouro\":" + ouro + ","
-                + "\"bau\":\"" + itens + "\"}";
-
-        try {
-            HttpClient cliente = HttpClient.newHttpClient();
-
-            HttpRequest pedido = HttpRequest.newBuilder()
-                    .uri(URI.create("https://api-mare-negra.onrender.com/saves"))
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(json))
-                    .build();
-
-            HttpResponse<String> resposta = cliente.send(pedido, HttpResponse.BodyHandlers.ofString());
-
-            if (resposta.statusCode() == 200) {
-                System.out.println("Narrador : Os Corvos levaram o diario para a nuvem.");
-            } else {
-                System.out.println("Narrador : O servidor recusou a carta (" + resposta.statusCode() + ")");
+        static void mostrarBau (ArrayList < String > itens) {
+            System.out.println("====== O BAÚ DO CAPITÃO ======");
+            for (int i = 0; i < itens.size(); i++) {
+                System.out.println((i + 1) + ") " + itens.get(i));
             }
+            System.out.println("==============================");
+        }
 
-        } catch (IOException | InterruptedException e) {
-            System.out.println("Narrador : Os corvos correio nao votaram ");
+        static void enviarParaNuvem (String nome,int vida, int ouro, ArrayList<String > bau){
+            String itens = String.join(";", bau);
+
+            String json = "{\"nome\":\"" + nome + "\","
+                    + "\"vida\":" + vida + ","
+                    + "\"ouro\":" + ouro + ","
+                    + "\"bau\":\"" + itens + "\"}";
+
+            try {
+                HttpClient cliente = HttpClient.newHttpClient();
+
+                HttpRequest pedido = HttpRequest.newBuilder()
+                        .uri(URI.create("https://api-mare-negra.onrender.com/saves"))
+                        .header("Content-Type", "application/json")
+                        .POST(HttpRequest.BodyPublishers.ofString(json))
+                        .build();
+
+                HttpResponse<String> resposta = cliente.send(pedido, HttpResponse.BodyHandlers.ofString());
+
+                if (resposta.statusCode() == 200) {
+                    System.out.println("Narrador : Os Corvos levaram o diario para a nuvem.");
+                } else {
+                    System.out.println("Narrador : O servidor recusou a carta (" + resposta.statusCode() + ")");
+                }
+
+            } catch (IOException | InterruptedException e) {
+                System.out.println("Narrador : Os corvos correio nao voltaram ");
+            }
         }
     }
-}
