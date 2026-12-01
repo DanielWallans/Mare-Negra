@@ -106,6 +106,7 @@ public class Forja {
             System.out.println("10) O trono do Rei sem Construtor");
             System.out.println("11) Salvar o diário de bordo");
             System.out.println("12) O Portão do Vulcão");
+            System.out.println("13) O Mercador de Relíquias");
             System.out.print("Escolha: ");
             try {
                 escolha = teclado.nextInt();
@@ -695,51 +696,104 @@ public class Forja {
                             System.out.println("Narrador : Você cai nas cinzas. O portão se fecha.");
                         }
                     }
+                } // fim do case 12
+
+                case 13 -> {
+                    ArrayList<Reliquia> banca = new ArrayList<>();
+
+                    try {
+                        Scanner leitor = new Scanner(new File("mercado.txt"));
+                        while (leitor.hasNextLine()) {
+                            String linha = leitor.nextLine();
+                            String[] partes = linha.split(";");
+                            String nome = partes[0];
+                            int preco = Integer.parseInt(partes[1]);
+                            banca.add(new Reliquia(nome, preco));
+                        }
+                        leitor.close();
+                    } catch (FileNotFoundException e) {
+                        System.out.println("Mercador : A banca está vazia hoje.");
+                    }
+
+                    if (banca.size() > 0) {
+                        System.out.println("Mercador : Relíquias de todos os mares. Escolha com cuidado.");
+                        for (int i = 0; i < banca.size(); i++) {
+                            Reliquia r = banca.get(i);
+                            System.out.println((i + 1) + ") " + r.getNome() + " - " + r.getPreco() + " de ouro");
+                        }
+
+
+                        int escolhas = 0;
+                        try {
+                            escolhas = teclado.nextInt();
+                        } catch (InputMismatchException e) {
+                            teclado.nextLine();
+                            System.out.println("Mercador : Ha! Isso nem é número.");
+                        }
+
+                        if (escolhas != 0) {
+                            if (escolhas < 1 || escolhas > banca.size()) {
+                                System.out.println("Mercador : Essa relíquia não está na minha banca.");
+                            } else {
+                                Reliquia escolhida = banca.get(escolhas - 1);
+                                Mercador mercador = new Mercador();
+                                try {
+                                    mercador.vender(escolhida, ouro);
+
+                                    ouro = ouro - escolhida.getPreco();
+                                    bau.add(escolhida.getNome());
+                                    System.out.println("Mercador : Negócio fechado. " + escolhida.getNome() + " é sua. Ouro : " + ouro);
+                                } catch (OuroInsuficienteException e) {
+                                    System.out.println("Mercador : " + e.getMessage());
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 
 
-static int rolarDado(int lado) {
-    return dado.nextInt(lado) + 1;
-}
-
-static void mostrarBau(ArrayList<String> itens) {
-    System.out.println("====== O BAÚ DO CAPITÃO ======");
-    for (int i = 0; i < itens.size(); i++) {
-        System.out.println((i + 1) + ") " + itens.get(i));
+    static int rolarDado(int lado) {
+        return dado.nextInt(lado) + 1;
     }
-    System.out.println("==============================");
-}
 
-static void enviarParaNuvem(String nome, int vida, int ouro, ArrayList<String> bau) {
-    String itens = String.join(";", bau);
-
-    String json = "{\"nome\":\"" + nome + "\","
-            + "\"vida\":" + vida + ","
-            + "\"ouro\":" + ouro + ","
-            + "\"bau\":\"" + itens + "\"}";
-
-    try {
-        HttpClient cliente = HttpClient.newHttpClient();
-
-        HttpRequest pedido = HttpRequest.newBuilder()
-                .uri(URI.create("https://api-mare-negra.onrender.com/saves"))
-                .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-
-        HttpResponse<String> resposta = cliente.send(pedido, HttpResponse.BodyHandlers.ofString());
-
-        if (resposta.statusCode() == 200) {
-            System.out.println("Narrador : Os Corvos levaram o diario para a nuvem.");
-        } else {
-            System.out.println("Narrador : O servidor recusou a carta (" + resposta.statusCode() + ")");
+    static void mostrarBau(ArrayList<String> itens) {
+        System.out.println("====== O BAÚ DO CAPITÃO ======");
+        for (int i = 0; i < itens.size(); i++) {
+            System.out.println((i + 1) + ") " + itens.get(i));
         }
-
-    } catch (IOException | InterruptedException e) {
-        System.out.println("Narrador : Os corvos correio nao votaram ");
+        System.out.println("==============================");
     }
-}
+
+    static void enviarParaNuvem(String nome, int vida, int ouro, ArrayList<String> bau) {
+        String itens = String.join(";", bau);
+
+        String json = "{\"nome\":\"" + nome + "\","
+                + "\"vida\":" + vida + ","
+                + "\"ouro\":" + ouro + ","
+                + "\"bau\":\"" + itens + "\"}";
+
+        try {
+            HttpClient cliente = HttpClient.newHttpClient();
+
+            HttpRequest pedido = HttpRequest.newBuilder()
+                    .uri(URI.create("https://api-mare-negra.onrender.com/saves"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpResponse<String> resposta = cliente.send(pedido, HttpResponse.BodyHandlers.ofString());
+
+            if (resposta.statusCode() == 200) {
+                System.out.println("Narrador : Os Corvos levaram o diario para a nuvem.");
+            } else {
+                System.out.println("Narrador : O servidor recusou a carta (" + resposta.statusCode() + ")");
+            }
+
+        } catch (IOException | InterruptedException e) {
+            System.out.println("Narrador : Os corvos correio nao votaram ");
+        }
+    }
 }
