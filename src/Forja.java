@@ -107,6 +107,7 @@ public class Forja {
             System.out.println("11) Salvar o diário de bordo");
             System.out.println("12) O Portão do Vulcão");
             System.out.println("13) O Mercador de Relíquias");
+            System.out.println("14) O Ninho do Dragão");
             System.out.print("Escolha: ");
             try {
                 escolha = teclado.nextInt();
@@ -120,7 +121,7 @@ public class Forja {
                 case 1 -> {
                     System.out.println("O taverneiro bate uma caneca na mesa.");
                     System.out.println("— Rum é para quem tem ouro, marujo. Está longe das suas bandas.");
-                    if (vida >= 5) {
+                    if (vida >= 100) {
                         System.out.println("Taverneiro : Você já está inteiro, marujo. Guarde o ouro.");
                     } else if (ouro >= 100) {
                         ouro = ouro - 5;
@@ -756,7 +757,67 @@ public class Forja {
                                 }
                             }
                         }
+                    } // fim do case 13
+                case 14 -> {
+                    if (!bau.contains("Escama de Cinza")) {          // o troféu da Sentinela
+                        System.out.println("Narrador : O ninho só se abre para quem venceu as cinzas.");
+                    } else {
+                        Dragao dragao = new Dragao(60);
+                        System.out.println("Narrador : Algo sem forma se enrola no trono. Não tem nome. Não tem nada. É null.");
+
+                        while (vida > 0 && dragao.getVida() > 0) {
+                            System.out.println("1) Golpe de espada (D8 + 2)  2) Usar uma relíquia do baú");
+                            int acao = 0;
+                            try {
+                                acao = teclado.nextInt();
+                            } catch (InputMismatchException e) {
+                                System.out.println("Dragão : Nem um golpe você sabe dar.");
+                            }
+                            teclado.nextLine();   // limpa o Enter (Dia 22)
+
+                            int dano = 0;
+                            if (acao == 1) {
+                                dano = rolarDado(8) + 2;
+                            } else if (acao == 2) {
+                                System.out.print("Qual relíquia? ");
+                                String busca = teclado.nextLine();
+
+                                String achada = null;                    // o baú começa vazio
+                                for (int i = 0; i < bau.size(); i++) {
+                                    if (bau.get(i).equals(busca)) {
+                                        achada = bau.get(i);
+                                    }
+                                }
+
+                                if (achada != null) {                  // a armadura contra o Dragão
+                                    bau.remove(achada);
+                                    dano = rolarDado(10) + 6;
+                                    System.out.println("Narrador : A " + achada + " brilha e se desfaz no golpe!");
+                                } else {
+                                    System.out.println("Dragão : Você procura no baú... e encontra eu. Nada.");
+                                }
+                            }
+
+                            if (dano > 0) {
+                                dragao.receberGolpe(dano);
+                                System.out.println("Narrador : Golpe de " + dano + "! Dragão : " + dragao.getVida());
+                            }
+
+                            if (dragao.getVida() > 0) {
+                                int ataque = dragao.atacar();
+                                vida = vida - ataque;
+                                System.out.println("Narrador : O vazio morde! Dano : " + ataque + " | Sua vida : " + vida);
+                            }
+                        }
+
+                        if (vida > 0) {
+                            System.out.println("Narrador : O Dragão se desfaz. No trono, só resta um nome: o seu.");
+                            bau.add("Coração de Null");
+                        } else {
+                            System.out.println("Narrador : O vazio te engole. Mas um capitão sempre volta.");
+                        }
                     }
+                }
                 }
             }
         }
