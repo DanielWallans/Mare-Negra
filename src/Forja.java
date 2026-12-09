@@ -123,7 +123,7 @@ public class Forja {
                     System.out.println("— Rum é para quem tem ouro, marujo. Está longe das suas bandas.");
                     if (vida >= 100) {
                         System.out.println("Taverneiro : Você já está inteiro, marujo. Guarde o ouro.");
-                    } else if (ouro >= 100) {
+                    } else if (ouro >= 5) {
                         ouro = ouro - 5;
                         vida = vida + 5;
                         if (vida > 100) {
